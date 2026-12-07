@@ -35,7 +35,7 @@ export async function render(el) {
           <p class="muted small">All records are stored permanently in the server database. Download a copy regularly and keep it in a safe place.</p>
           <a class="btn btn-secondary" href="/api/backup" download>${icon('database')} Download database backup</a>
           <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
-          <dl class="kv"><dt>System</dt><dd>DAR 1 - GSU Inventory Management System</dd><dt>Administrator</dt><dd>${b.admin.username}</dd>
+          <dl class="kv"><dt>System</dt><dd>DAR-IMS - GSU Inventory Management System</dd><dt>Administrator</dt><dd>${b.admin.username}</dd>
             <dt>Password changed</dt><dd>${fmtDateTime(b.admin.updated_at)}</dd></dl></section>
       </div>`);
   };

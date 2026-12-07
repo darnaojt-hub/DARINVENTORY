@@ -16,7 +16,8 @@ export function paperHtml(rep, meta) {
   const cols = rep.columns, tv = rep.totals && rep.totals.values;
   const first = tv ? cols.findIndex((c) => c.key in tv) : -1;
   return html`<article class="paper">
-    <div class="rh"><div class="l1">REPUBLIC OF THE PHILIPPINES</div><div class="l1">DEPARTMENT OF AGRARIAN REFORM</div><div class="l1">DAR REGION I</div>
+    <div class="rh"><img class="rlogo" src="/logo.png" alt="">
+      <div class="l1">REPUBLIC OF THE PHILIPPINES</div><div class="l1">DEPARTMENT OF AGRARIAN REFORM</div><div class="l1">DAR REGION I</div>
       <div class="l4">GENERAL SERVICES UNIT (GSU)</div><div class="l5">INVENTORY MANAGEMENT REPORT</div></div>
     <hr class="rule"><h2 class="rt-title">${rep.title}</h2>
     <div class="filters">${rep.filters.map((f) => html`<div>${f}</div>`)}</div>
@@ -33,6 +34,18 @@ export function paperHtml(rep, meta) {
       <div class="sig"><div class="lbl">Prepared by:</div><div class="line">${meta.preparedBy}</div><div class="pos">${meta.preparedPosition || html`&nbsp;`}</div></div>
       <div class="sig right-sig"><div class="lbl">Noted by:</div><div class="line">${meta.notedBy}</div><div class="pos">${meta.notedPosition || (meta.notedBy ? '' : 'Name and signature')}</div></div>
     </div></article>`;
+}
+
+let logoCache = null;
+async function loadLogo() {
+  if (logoCache) return logoCache;
+  try {
+    const img = new Image(); img.src = '/logo.png'; await img.decode();
+    const c = document.createElement('canvas'); c.width = 300; c.height = 300;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 300); g.drawImage(img, 0, 0, 300, 300);
+    logoCache = { data: atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]), w: 300, h: 300 };
+  } catch { logoCache = null; }
+  return logoCache;
 }
 
 export async function render(el) {
@@ -92,7 +105,7 @@ export async function render(el) {
     } catch (err) { setHtml(out, html`<div class="form-banner" role="alert">${err.message}</div>`); }
   });
 
-  el.addEventListener('click', (e) => {
+  el.addEventListener('click', async (e) => {
     if (!current) return;
     if (e.target.closest('#print')) {
       const root = document.getElementById('print-root');
@@ -106,7 +119,7 @@ export async function render(el) {
       window.print();
     } else if (e.target.closest('#pdf')) {
       try {
-        const blob = buildPdf(current.rep, current.meta, fmt);
+        const blob = buildPdf(current.rep, current.meta, fmt, await loadLogo());
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `GSU-${current.rep.type.replace(/_/g, '-')}-${todayISO().replace(/-/g, '')}.pdf`;

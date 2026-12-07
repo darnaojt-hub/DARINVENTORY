@@ -1,4 +1,6 @@
-# DAR 1 - GSU Inventory Management System
+# DAR-IMS (DAR Inventory Management System)
+
+General Services Unit (GSU), Department of Agrarian Reform.
 
 Web-based inventory system for the General Services Unit (GSU), DAR Region I.
 No external packages: Node.js 22.13+ with its built-in SQLite database.

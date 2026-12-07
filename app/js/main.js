@@ -51,7 +51,7 @@ async function route() {
   $('#menu-btn').setAttribute('aria-expanded', 'false');
   renderNav(key);
   $('#page-title').textContent = def.title;
-  document.title = `${def.title} | DAR 1 GSU Inventory`;
+  document.title = `${def.title} | DAR-IMS`;
   const view = $('#view');
   setHtml(view, loadingHtml('Loading...'));
   const host = document.createElement('div');

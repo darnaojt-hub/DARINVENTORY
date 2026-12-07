@@ -345,3 +345,13 @@ dl.kv dd { margin: 0; font-weight: 500; word-break: break-word; }
 .form-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .form-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .form-grid.cols-4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* logo */
+.brand-logo { width: 44px; height: 44px; border-radius: 50%; background: #fff; flex: none; }
+.login-logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; display: block; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.login-logo-sm { display: none; width: 64px; height: 64px; margin: 0 auto 10px; }
+.login-art .lead { font-size: 18px; color: #DCFCE7; margin: 0; }
+.login-art h1 { font-size: 44px; margin: 22px 0 6px; letter-spacing: .02em; }
+.login-card { text-align: left; }
+@media (max-width: 860px) { .login-logo-sm { display: block; } }
+.paper .rh .rlogo { height: 70px; width: 70px; display: block; margin: 0 auto 6px; }

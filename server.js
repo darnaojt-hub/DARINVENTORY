@@ -1,6 +1,6 @@
 'use strict';
 /**
- * DAR 1 - GSU Inventory Management System
+ * DAR-IMS - Inventory Management System (General Services Unit)
  * Dependency-free HTTP server (Node 22+). Serves the web app and a JSON API.
  */
 const http = require('node:http');
@@ -196,7 +196,7 @@ route('GET', '/api/backup', (ctx) => {
   const buf = fs.readFileSync(tmp);
   fs.unlinkSync(tmp);
   S.log('settings', 'Database backup downloaded', '');
-  return { raw: buf, type: 'application/octet-stream', headers: { 'Content-Disposition': `attachment; filename="gsu-inventory-backup-${today()}.db"` } };
+  return { raw: buf, type: 'application/octet-stream', headers: { 'Content-Disposition': `attachment; filename="dar-ims-backup-${today()}.db"` } };
 });
 
 // ---------------------------------------------------------------- static files
@@ -259,7 +259,7 @@ const server = http.createServer(async (req, res) => {
       if (!session) { res.writeHead(401, { 'Content-Type': 'text/plain' }); return res.end('Unauthorized'); }
       return serveFile(res, APP_DIR, pathname.slice(5), req);
     }
-    if (pathname === '/login.js' || pathname === '/favicon.svg' || pathname.startsWith('/css/')) {
+    if (pathname === '/login.js' || pathname === '/favicon.svg' || pathname === '/logo.png' || pathname.startsWith('/css/')) {
       return serveFile(res, PUBLIC_DIR, pathname.slice(1), req);
     }
     if (!session) return redirect(res, '/login');
@@ -275,7 +275,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`\n  DAR 1 - GSU Inventory Management System`);
+  console.log(`\n  DAR-IMS  |  GSU Inventory Management System`);
   console.log(`  Running at  http://localhost:${PORT}`);
   console.log(`  Database    ${DB_PATH}`);
   console.log(`  Started     ${now()}\n`);

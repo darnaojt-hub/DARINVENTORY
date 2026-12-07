@@ -1,7 +1,7 @@
 {
-  "name": "dar1-gsu-inventory",
+  "name": "dar-ims",
   "version": "1.0.0",
-  "description": "DAR 1 - General Services Unit Inventory Management System",
+  "description": "DAR-IMS - General Services Unit Inventory Management System",
   "private": true,
   "main": "server.js",
   "scripts": {
