@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | DAR 1 GSU Inventory Management System</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="login-page">
+  <section class="login-art" aria-hidden="true">
+    <div class="org">Department of Agrarian Reform &middot; Region I</div>
+    <div>
+      <div class="brand-mark" style="width:56px;height:56px;border-radius:14px">
+        <svg class="i" viewBox="0 0 24 24" style="width:32px;height:32px"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+      </div>
+      <h1>General Services Unit Inventory Management System</h1>
+      <p>Keep supplies, equipment, stock movements and borrowed items accurate, traceable and ready for reporting.</p>
+      <ul>
+        <li><svg class="i" viewBox="0 0 24 24" width="20" height="20"><path d="m5 12 5 5L20 7"/></svg> Real-time stock levels and low-stock alerts</li>
+        <li><svg class="i" viewBox="0 0 24 24" width="20" height="20"><path d="m5 12 5 5L20 7"/></svg> Complete stock-in / stock-out history</li>
+        <li><svg class="i" viewBox="0 0 24 24" width="20" height="20"><path d="m5 12 5 5L20 7"/></svg> Printable reports with PDF and Excel export</li>
+      </ul>
+    </div>
+    <div class="org">DAR 1 &ndash; GSU</div>
+  </section>
+
+  <section class="login-form-wrap">
+    <div class="card login-card">
+      <h2>Administrator sign in</h2>
+      <p class="sub">Authorized personnel only.</p>
+      <div id="msg" class="form-banner" role="alert" hidden></div>
+      <form id="login-form" novalidate>
+        <div class="field" style="margin-bottom:14px">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+        </div>
+        <div class="field" style="margin-bottom:18px">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="icon-btn" id="toggle-pw" aria-label="Show password" aria-pressed="false">
+              <svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="submit" type="submit" style="width:100%">Sign in</button>
+      </form>
+      <p class="hint" style="margin-top:18px;text-align:center">This system has a single administrator account. There is no public registration.</p>
+    </div>
+  </section>
+</main>
+<script src="/login.js"></script>
+</body>
+</html>

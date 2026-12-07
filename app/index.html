@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DAR 1 GSU Inventory Management System</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a href="#view" class="sr-only">Skip to main content</a>
+<div id="loadbar" aria-hidden="true"></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div>
+      <div><b>DAR 1 &ndash; GSU</b><small>Inventory Management System</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">Department of Agrarian Reform<br>Region I &middot; General Services Unit</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"></button>
+      <h1 id="page-title">Dashboard</h1>
+      <span class="spacer"></span>
+      <div class="user-chip"><span class="name">Administrator</span><span class="avatar" aria-hidden="true">G</span></div>
+    </header>
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div id="print-root" aria-hidden="true"></div>
+<script type="module" src="/app/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "dar1-gsu-inventory",
+  "version": "1.0.0",
+  "description": "DAR 1 - General Services Unit Inventory Management System",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "seed": "node --no-warnings seed.js"
+  },
+  "engines": { "node": ">=22.13.0" }
+}
