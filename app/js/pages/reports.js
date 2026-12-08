@@ -5,7 +5,7 @@ import { buildPdf } from '../pdf.js';
 
 const TYPES = [
   ['summary', 'Inventory Summary Report', 'Date acquired'], ['list', 'Complete Inventory List', 'Date acquired'], ['stock_in', 'Stock In Report', 'Date received'],
-  ['stock_out', 'Stock Out Report', 'Date released'], ['borrowed', 'Borrowed Items Report', 'Date borrowed'], ['returned', 'Returned Items Report', 'Date returned'],
+  ['stock_out', 'Stock Out Report', 'Date released'],
   ['low_stock', 'Low Stock Report', 'Date acquired'], ['out_of_stock', 'Out of Stock Report', 'Date acquired'], ['valuation', 'Inventory Valuation Report', 'Date acquired']
 ];
 const S = { type: 'summary', from: '', to: '', category: '', q: '', remarks: '' };
@@ -67,7 +67,11 @@ export async function render(el) {
           ${field({ label: 'Prepared by', name: 'prepared_by', value: st.prepared_by })}${field({ label: 'Position', name: 'prepared_by_position', value: st.prepared_by_position })}
           ${field({ label: 'Noted by', name: 'noted_by', value: st.noted_by })}${field({ label: 'Position', name: 'noted_by_position', value: st.noted_by_position })}
           ${field({ label: 'Remarks (printed on the report)', name: 'remarks', type: 'textarea', rows: 2, value: S.remarks, full: true, attrs: 'maxlength="500"' })}</div>
-        <button class="btn btn-primary" type="submit" style="margin-top:16px">${icon('report')} Generate report</button>
+        <div class="report-actions" style="margin-top:16px">
+          <button class="btn btn-primary" type="submit">${icon('report')} Preview report</button>
+          <button class="btn btn-secondary" type="button" data-dl="pdf">${icon('pdf')} Download PDF</button>
+          <button class="btn btn-secondary" type="button" data-dl="xlsx">${icon('sheet')} Download Excel</button>
+        </div>
       </form>
     </section>
     <div id="out" class="mt"></div>`);
@@ -82,23 +86,64 @@ export async function render(el) {
     generatedText: new Date(rep.generated_at).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }),
     preparedBy: d.prepared_by.trim(), preparedPosition: d.prepared_by_position.trim(), notedBy: d.noted_by.trim(), notedPosition: d.noted_by_position.trim(), remarks: d.remarks.trim()
   });
-  let current = null; // { rep, meta, d }
+  let current = null; // { rep, meta, d, key }
   const logAction = (action) => post('/api/reports/log', { type: current.rep.type, action }).catch(() => {});
+  const keyOf = (d) => JSON.stringify(d);
+
+  // Reads the form, validates it and fetches the report (reuses the last result if nothing changed).
+  async function generate(log) {
+    const d = val();
+    if (d.from && d.to && d.from > d.to) { toast('"From date" cannot be after "To date".', 'error'); return null; }
+    if (current && current.key === keyOf(d)) return current;
+    const rep = await get(`/api/reports/${d.type}`, { from: d.from, to: d.to, category: d.category, q: d.q.trim(), log: log ? 1 : '' });
+    current = { rep, meta: metaOf(d, rep), d, key: keyOf(d) };
+    return current;
+  }
+
+  const fileBase = () => `DAR-IMS-${current.rep.type.replace(/_/g, '-')}-${todayISO().replace(/-/g, '')}`;
+  function saveBlob(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  async function downloadPdf() {
+    const blob = buildPdf(current.rep, current.meta, fmt, await loadLogo());
+    saveBlob(blob, fileBase() + '.pdf');
+    logAction('exported to PDF'); toast('PDF downloaded.');
+  }
+  async function downloadXlsx() {
+    const d = current.d;
+    const url = `/api/reports/${current.rep.type}/xlsx` + qs({ from: d.from, to: d.to, category: d.category, q: d.q.trim(), prepared_by: d.prepared_by,
+      prepared_by_position: d.prepared_by_position, noted_by: d.noted_by, noted_by_position: d.noted_by_position, remarks: d.remarks });
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (res.status === 401) { window.location.replace('/login'); return; }
+    if (!res.ok) throw new Error('Excel export failed.');
+    saveBlob(await res.blob(), fileBase() + '.xlsx');
+    toast('Excel file downloaded.');
+  }
+  async function download(kind, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      if (!(await generate(false))) return;
+      if (kind === 'pdf') await downloadPdf(); else await downloadXlsx();
+    } catch (err) { console.error(err); toast(err.message || 'Could not download the report.', 'error'); }
+    finally { if (btn) btn.disabled = false; }
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const d = val();
-    if (d.from && d.to && d.from > d.to) return toast('"From date" cannot be after "To date".', 'error');
     const out = $('#out', el);
     setHtml(out, loadingHtml('Generating report...'));
     try {
-      const rep = await get(`/api/reports/${d.type}`, { from: d.from, to: d.to, category: d.category, q: d.q.trim(), log: 1 });
-      current = { rep, meta: metaOf(d, rep), d };
+      current = null;
+      if (!(await generate(true))) { out.replaceChildren(); return; }
+      const rep = current.rep;
       setHtml(out, html`<div class="card card-pad" style="margin-bottom:14px"><div class="report-actions">
         <b style="margin-right:auto">${rep.title} <span class="muted" style="font-weight:400">· ${fmtInt(rep.count)} record(s)</span></b>
         <button class="btn btn-secondary" id="print">${icon('print')} Print</button>
-        <button class="btn btn-secondary" id="pdf">${icon('pdf')} Export PDF</button>
-        <button class="btn btn-secondary" id="xlsx">${icon('sheet')} Export Excel</button></div></div>
+        <button class="btn btn-secondary" data-dl="pdf">${icon('pdf')} Download PDF</button>
+        <button class="btn btn-secondary" data-dl="xlsx">${icon('sheet')} Download Excel</button></div></div>
         <div class="paper-wrap">${paperHtml(rep, current.meta)}</div>`);
       out.scrollIntoView({ behavior: 'smooth', block: 'start' });
       notifyChange();
@@ -106,8 +151,9 @@ export async function render(el) {
   });
 
   el.addEventListener('click', async (e) => {
-    if (!current) return;
-    if (e.target.closest('#print')) {
+    const dl = e.target.closest('[data-dl]');
+    if (dl) return download(dl.dataset.dl, dl);
+    if (current && e.target.closest('#print')) {
       const root = document.getElementById('print-root');
       setHtml(root, paperHtml(current.rep, current.meta));
       let style = document.getElementById('page-style');
@@ -117,23 +163,6 @@ export async function render(el) {
       window.addEventListener('afterprint', done);
       logAction('printed');
       window.print();
-    } else if (e.target.closest('#pdf')) {
-      try {
-        const blob = buildPdf(current.rep, current.meta, fmt, await loadLogo());
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `GSU-${current.rep.type.replace(/_/g, '-')}-${todayISO().replace(/-/g, '')}.pdf`;
-        document.body.append(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        logAction('exported to PDF'); toast('PDF downloaded.');
-      } catch (err) { console.error(err); toast('Could not create the PDF.', 'error'); }
-    } else if (e.target.closest('#xlsx')) {
-      const d = current.d;
-      const a = document.createElement('a');
-      a.href = `/api/reports/${current.rep.type}/xlsx` + qs({ from: d.from, to: d.to, category: d.category, q: d.q.trim(), prepared_by: d.prepared_by, prepared_by_position: d.prepared_by_position,
-        noted_by: d.noted_by, noted_by_position: d.noted_by_position, remarks: d.remarks });
-      a.download = ''; document.body.append(a); a.click(); a.remove();
-      toast('Excel file is downloading.');
     }
   });
 }

@@ -9,9 +9,9 @@ No external packages: Node.js 22.13+ with its built-in SQLite database.
 - Single administrator login (no registration), hashed password, sessions, login lockout
 - Dashboard with live statistics, stock-level indicators, recent activity
 - Inventory CRUD with search, filters, sorting and automatic Item IDs
-- Stock In / Stock Out / quantity adjustments / borrow and return, with a full transaction history
+- Stock In / Stock Out / quantity adjustments, with a full transaction history
 - Quantities can never go below zero; every movement is recorded
-- 9 reports with date/category/item filters, Print, PDF and Excel export
+- 7 reports with date/category/item filters; Print, or download as PDF or Excel in one click
 - Activity log, categories, report signatories, database backup download
 
 ## Default login

@@ -49,9 +49,4 @@ S.stockOut({ item_id: ids['Printer Ink, Black (Epson 003)'], quantity: 3, date: 
 S.stockOut({ item_id: ids['Printer Ink, Cyan (Epson 003)'], quantity: 4, date: d(2), party: 'Planning Unit', reference: 'RIS-2026-044', remarks: '' });
 S.stockOut({ item_id: ids['Liquid Hand Soap, 1 L'], quantity: 6, date: d(3), party: 'Janitorial Staff', reference: '', remarks: 'Monthly allocation' });
 S.adjustStock({ item_id: ids['Hammer, Claw'], new_quantity: 4, date: d(1), remarks: 'Physical count - 1 unit missing' });
-const b1 = S.borrowItem({ item_id: ids['Cordless Drill'], quantity: 1, borrower: 'Juan Dela Cruz', office: 'Maintenance', date: d(6), expected_return: d(1), remarks: 'Repair of cabinets' });
-S.borrowItem({ item_id: ids['Laptop, 14-inch'], quantity: 2, borrower: 'Maria Santos', office: 'PARPO Office', date: d(4), expected_return: d(-10), remarks: 'Field work' });
-const b3 = S.borrowItem({ item_id: ids['Extension Cord, 5 m'], quantity: 3, borrower: 'Pedro Reyes', office: 'Planning Unit', date: d(10), expected_return: d(3), remarks: '' });
-S.returnItem(b3.borrow_id, { quantity: 2, date: d(2), remarks: 'One cord still in use' });
-void b1;
-console.log(`Loaded ${sample.length} sample items with stock movements and borrow records.`);
+console.log(`Loaded ${sample.length} sample items with stock movements.`);

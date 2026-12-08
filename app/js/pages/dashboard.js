@@ -2,7 +2,7 @@ import { get } from '../api.js';
 import { state } from '../state.js';
 import { $, html, raw, setHtml, icon, fmtInt, fmtMoney, timeAgo, statusBadge, emptyHtml, KIND_ICON } from '../ui.js';
 
-const COLORS = { Available: '#16A34A', 'Low Stock': '#F59E0B', 'Out of Stock': '#DC2626', Borrowed: '#0284C7' };
+const COLORS = { Available: '#16A34A', 'Low Stock': '#F59E0B', 'Out of Stock': '#DC2626' };
 
 function donut(status, total) {
   const r = 62, C = 2 * Math.PI * r;
@@ -37,24 +37,20 @@ export async function render(el, ctx) {
 
     ${state.session && state.session.must_change ? html`<div class="notice" role="alert">${icon('alert', 20)}
       <div><b>Security reminder:</b> you are still using the default password. <a href="#/settings">Change it now in Settings</a>.</div></div>` : ''}
-    ${t.overdue > 0 ? html`<div class="notice" role="status">${icon('borrow', 20)}
-      <div><b>${t.overdue} borrowed record(s) are past the expected return date.</b> <a href="#/borrowed">Review borrowed items</a>.</div></div>` : ''}
 
     <div class="quick" aria-label="Quick actions">
       <a class="btn btn-primary" href="#/inventory?new=1">${icon('plus')} Add Item</a>
       <a class="btn btn-secondary" href="#/stock-in">${icon('stockin')} Stock In</a>
       <a class="btn btn-secondary" href="#/stock-out">${icon('stockout')} Stock Out</a>
-      <a class="btn btn-secondary" href="#/borrowed?new=1">${icon('borrow')} Borrow Item</a>
       <a class="btn btn-secondary" href="#/reports">${icon('report')} Generate Report</a>
     </div>
 
     <section class="kpis" aria-label="Inventory statistics">
       ${kpi('', 'box', fmtInt(t.items), 'Total Inventory Items', `${fmtMoney(t.value)} total value`)}
       ${kpi('', 'check', fmtInt(t.available), 'Available Items', 'Stock above reorder level')}
-      ${kpi('info', 'borrow', fmtInt(t.items_on_loan), 'Borrowed Items', `${fmtInt(t.units_on_loan)} unit(s) in ${fmtInt(t.open_borrows)} open record(s)`)}
       ${kpi('warn', 'alert', fmtInt(t.low), 'Low Stock Items', 'At or below reorder level')}
-      ${kpi('bad', 'xcircle', fmtInt(t.out_of_stock + t.fully_borrowed), 'Out of Stock Items', t.fully_borrowed ? `${t.fully_borrowed} fully on loan` : 'No units on hand')}
-      ${kpi('', 'layers', fmtInt(t.quantity), 'Total Inventory Quantity', 'Units on hand' + (t.units_on_loan ? ` (+${fmtInt(t.units_on_loan)} on loan)` : ''))}
+      ${kpi('bad', 'xcircle', fmtInt(t.out_of_stock), 'Out of Stock Items', 'No units on hand')}
+      ${kpi('', 'layers', fmtInt(t.quantity), 'Total Inventory Quantity', 'Units on hand')}
     </section>
 
     <div class="grid grid-2">

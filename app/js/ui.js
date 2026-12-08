@@ -40,15 +40,15 @@ export const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export const STATUS_CLASS = { Available: 'ok', 'Low Stock': 'warn', 'Out of Stock': 'bad', Borrowed: 'info', Returned: 'ok', 'Partially Returned': 'warn' };
+export const STATUS_CLASS = { Available: 'ok', 'Low Stock': 'warn', 'Out of Stock': 'bad' };
 export const statusBadge = (s) => html`<span class="badge ${STATUS_CLASS[s] || ''}">${s}</span>`;
 export const TXN = {
   INITIAL: { label: 'Opening stock', cls: 'ok' }, IN: { label: 'Stock In', cls: 'ok' }, OUT: { label: 'Stock Out', cls: 'warn' },
-  ADJUST: { label: 'Adjustment', cls: 'info' }, BORROW: { label: 'Borrowed', cls: 'info' }, RETURN: { label: 'Returned', cls: 'ok' }
+  ADJUST: { label: 'Adjustment', cls: 'info' }
 };
 export const txnBadge = (t) => html`<span class="badge plain ${TXN[t]?.cls || ''}">${TXN[t]?.label || t}</span>`;
-export const KIND_LABEL = { item: 'Inventory', stock: 'Stock', borrow: 'Borrowing', report: 'Reports', security: 'Security', settings: 'Settings' };
-export const KIND_ICON = { item: 'box', stock: 'layers', borrow: 'borrow', report: 'report', security: 'lock', settings: 'settings' };
+export const KIND_LABEL = { item: 'Inventory', stock: 'Stock', report: 'Reports', security: 'Security', settings: 'Settings' };
+export const KIND_ICON = { item: 'box', stock: 'layers', report: 'report', security: 'lock', settings: 'settings' };
 
 // ---------- toasts ----------
 export function toast(message, type = 'success') {
@@ -195,8 +195,7 @@ export function resolveItem(items, text) {
     (items.filter((i) => i.name.toLowerCase() === t).length === 1 ? items.find((i) => i.name.toLowerCase() === t) : null);
 }
 export const itemInfoHtml = (it) => it
-  ? html`<div class="item-info"><b>${it.name}</b> <span class="muted">(${it.item_code})</span><br>On hand: <b>${fmtInt(it.quantity)} ${it.unit}</b> &middot; Reorder level: ${fmtInt(it.reorder_level)}
-      ${it.borrowed ? html` &middot; On loan: ${fmtInt(it.borrowed)}` : ''} &middot; ${statusBadge(it.status)}</div>`
+  ? html`<div class="item-info"><b>${it.name}</b> <span class="muted">(${it.item_code})</span><br>On hand: <b>${fmtInt(it.quantity)} ${it.unit}</b> &middot; Reorder level: ${fmtInt(it.reorder_level)} &middot; ${statusBadge(it.status)}</div>`
   : html`<div class="item-info empty-info">Select an item to see its current stock.</div>`;
 
 // ---------- empty / loading / pager ----------

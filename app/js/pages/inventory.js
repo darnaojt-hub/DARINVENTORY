@@ -21,7 +21,7 @@ export async function render(el, ctx) {
         <select class="select" id="cat" aria-label="Filter by category"><option value="">All categories</option>
           ${state.session.categories.map((c) => html`<option ${c === S.category ? raw('selected') : ''}>${c}</option>`)}</select>
         <select class="select" id="status" aria-label="Filter by status"><option value="">All statuses</option>
-          ${['Available', 'Low Stock', 'Out of Stock', 'Borrowed'].map((s) => html`<option ${s === S.status ? raw('selected') : ''}>${s}</option>`)}</select>
+          ${['Available', 'Low Stock', 'Out of Stock'].map((s) => html`<option ${s === S.status ? raw('selected') : ''}>${s}</option>`)}</select>
         <select class="select" id="sortsel" aria-label="Sort by">${COLS.map(([k, l]) => html`<option value="${k}" ${k === S.sort ? raw('selected') : ''}>Sort: ${l}</option>`)}</select>
         <button class="btn btn-secondary" id="dir" aria-label="Toggle sort direction"></button>
       </div>
@@ -58,7 +58,7 @@ export async function render(el, ctx) {
         <td><span class="code">${i.item_code}</span></td>
         <td class="item-name"><b>${i.name}</b><small>${i.condition}${i.description ? ' · ' + i.description.slice(0, 40) + (i.description.length > 40 ? '…' : '') : ''}</small></td>
         <td class="hide-md">${i.category}</td>
-        <td class="num">${fmtInt(i.quantity)} <span class="muted small">${i.unit}</span>${i.borrowed ? html`<br><span class="small muted">+${fmtInt(i.borrowed)} on loan</span>` : ''}</td>
+        <td class="num">${fmtInt(i.quantity)} <span class="muted small">${i.unit}</span></td>
         <td class="num hide-lg">${fmtMoney(i.unit_cost)}</td><td class="num hide-md">${fmtMoney(i.total_value)}</td>
         <td class="hide-lg">${i.location || html`<span class="muted">-</span>`}</td><td>${statusBadge(i.status)}</td>
         <td class="actions">
@@ -149,16 +149,15 @@ function adjustModal(it, reload) {
 }
 
 async function viewItem(id, reload) {
-  const { item: i, transactions, borrows } = await get(`/api/items/${id}`);
+  const { item: i, transactions } = await get(`/api/items/${id}`);
   const row = (k, v) => html`<dt>${k}</dt><dd>${v}</dd>`;
   viewDialog({
     title: i.name, size: 'lg',
     body: html`<dl class="kv">
       ${row('Item ID', html`<span class="code">${i.item_code}</span>`)}${row('Status', statusBadge(i.status))}${row('Category', i.category)}${row('Description', i.description || '-')}
-      ${row('Quantity on hand', `${fmtInt(i.quantity)} ${i.unit}`)}${row('Currently borrowed', `${fmtInt(i.borrowed)} ${i.unit}`)}
+      ${row('Quantity on hand', `${fmtInt(i.quantity)} ${i.unit}`)}
       ${row('Reorder level', fmtInt(i.reorder_level))}${row('Unit cost', fmtMoney(i.unit_cost))}${row('Total value', html`<b>${fmtMoney(i.total_value)}</b>`)}
       ${row('Date acquired', fmtDate(i.date_acquired))}${row('Location', i.location || '-')}${row('Condition', i.condition)}${row('Remarks', i.remarks || '-')}</dl>
-      ${borrows.length ? html`<h4 style="margin:20px 0 8px">Currently borrowed</h4><ul class="small" style="margin:0;padding-left:18px">${borrows.map((b) => html`<li>${b.quantity - b.returned} ${i.unit} - ${b.borrower}${b.office ? ` (${b.office})` : ''}, since ${fmtDate(b.date_borrowed)}</li>`)}</ul>` : ''}
       <h4 style="margin:20px 0 8px">Stock transaction history</h4>
       ${transactions.length ? txnTable(transactions.map((t) => ({ ...t, name: i.name, unit: i.unit })), { showItem: false }) : html`<p class="muted">No movements recorded.</p>`}`,
     foot: html`<button class="btn btn-secondary" data-close>Close</button>`

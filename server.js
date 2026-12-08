@@ -150,10 +150,6 @@ route('POST', '/api/stock/out', (ctx) => S.stockOut(ctx.body));
 route('POST', '/api/stock/adjust', (ctx) => S.adjustStock(ctx.body));
 route('GET', '/api/transactions', (ctx) => ({ transactions: S.listTransactions(ctx.query) }));
 
-route('GET', '/api/borrows', (ctx) => ({ borrows: S.listBorrows(ctx.query) }));
-route('POST', '/api/borrows', (ctx) => http_(201, S.borrowItem(ctx.body)));
-route('POST', '/api/borrows/(\\d+)/return', (ctx) => S.returnItem(Number(ctx.m[1]), ctx.body));
-
 route('GET', '/api/activity', (ctx) => ({ activity: S.listActivity(ctx.query) }));
 
 route('GET', '/api/settings', () => S.getSettingsBundle());
@@ -186,7 +182,7 @@ route('GET', '/api/reports/([a-z_]+)/xlsx', (ctx) => {
     remarks: S.text(q.remarks).slice(0, 500)
   });
   S.log('report', 'Report exported to Excel', r.title);
-  const name = `GSU-${r.type.replace(/_/g, '-')}-${today().replace(/-/g, '')}.xlsx`;
+  const name = `DAR-IMS-${r.type.replace(/_/g, '-')}-${today().replace(/-/g, '')}.xlsx`;
   return { raw: buf, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', headers: { 'Content-Disposition': `attachment; filename="${name}"` } };
 });
 
