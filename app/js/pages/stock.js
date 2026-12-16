@@ -21,6 +21,7 @@ export async function render(el, ctx, kind) {
   setHtml(el, html`
     <div class="page-head"><div class="grow"><h2>${c.title}</h2><p>${c.sub} Every movement is saved with its date, quantity and remarks.</p></div>
       <a class="btn btn-secondary" href="#/activity?tab=txn">${icon('history')} All transactions</a></div>
+    ${kind === 'out' ? html`<div class="notice">${icon('info', 20)}<div>For office requests with a slip, use <a href="#/ris?new=1">New RIS</a> so the items appear in the RSMI. Use this page only for releases without a RIS.</div></div>` : ''}
     <div class="split">
       <section class="card card-pad" aria-labelledby="h-form">
         <h3 id="h-form" style="margin-bottom:14px">New ${c.title.toLowerCase()} entry</h3>

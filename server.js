@@ -13,6 +13,9 @@ const { db, now, today, verifyPassword, DB_PATH } = require('./lib/db');
 const S = require('./lib/services');
 const reports = require('./lib/reports');
 const xlsx = require('./lib/xlsx');
+const R = require('./lib/ris');
+const forms = require('./lib/official-forms');
+const importer = require('./lib/importer');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -53,10 +56,10 @@ function parseCookies(req) {
   }
   return out;
 }
-function readBody(req) {
+function readBody(req, limit = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = []; let size = 0;
-    req.on('data', (c) => { size += c.length; if (size > 1024 * 1024) { reject(new S.HttpError(413, 'Request too large.')); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { size += c.length; if (size > limit) { reject(new S.HttpError(413, 'Request too large.')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => {
       if (!chunks.length) return resolve({});
       try { const v = JSON.parse(Buffer.concat(chunks).toString('utf8')); resolve(v && typeof v === 'object' ? v : {}); }
@@ -102,7 +105,7 @@ function failLogin(ip) {
 
 // ---------------------------------------------------------------- routes
 const routes = [];
-const route = (method, pattern, handler, opts = {}) => routes.push({ method, re: new RegExp('^' + pattern + '$'), handler, auth: opts.auth !== false });
+const route = (method, pattern, handler, opts = {}) => routes.push({ method, re: new RegExp('^' + pattern + '$'), handler, auth: opts.auth !== false, limit: opts.limit });
 
 route('POST', '/api/login', async (ctx) => {
   const ip = ctx.req.socket.remoteAddress || 'unknown';
@@ -190,6 +193,28 @@ route('GET', '/api/reports/([a-z_]+)/xlsx', (ctx) => {
   return { raw: buf, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', headers: { 'Content-Disposition': `attachment; filename="${name}"` } };
 });
 
+// ---- RIS slips and official forms (RSMI, stock cards)
+route('GET', '/api/ris', (ctx) => ({ ris: R.listRis(ctx.query) }));
+route('GET', '/api/ris/form', (ctx) => R.formData(ctx.query.date));
+route('POST', '/api/ris', (ctx) => http_(201, R.save(ctx.body)));
+route('GET', '/api/ris/(\\d+)', (ctx) => ({ ris: R.getRis(Number(ctx.m[1])) }));
+route('PUT', '/api/ris/(\\d+)', (ctx) => R.save(ctx.body, Number(ctx.m[1])));
+route('POST', '/api/ris/(\\d+)/void', (ctx) => R.voidRis(Number(ctx.m[1]), ctx.body));
+
+const sendBook = (title, b) => {
+  S.log('report', `${title} downloaded`, b.label);
+  return { raw: b.buf, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', headers: { 'Content-Disposition': `attachment; filename="${b.name}"` } };
+};
+route('GET', '/api/forms/rsmi', (ctx) => forms.rsmi(ctx.query.period));
+route('GET', '/api/forms/rsmi/xlsx', (ctx) => sendBook('RSMI', forms.rsmiBook(ctx.query.period)));
+route('GET', '/api/forms/cards/(\\d+)', (ctx) => forms.stockCard(Number(ctx.m[1]), ctx.query.year));
+route('GET', '/api/forms/cards/(\\d+)/xlsx', (ctx) => sendBook('Stock card', forms.cardsBook(ctx.query.year, Number(ctx.m[1]))));
+route('GET', '/api/forms/cards/xlsx', (ctx) => sendBook('Stock cards', forms.cardsBook(ctx.query.year)));
+route('GET', '/api/ris/(\\d+)/xlsx', (ctx) => sendBook('RIS form', forms.risBook(Number(ctx.m[1]))));
+route('PUT', '/api/forms/settings', (ctx) => ({ settings: R.updateFormSettings(ctx.body) }));
+route('POST', '/api/import/preview', (ctx) => importer.preview(ctx.body), { limit: 8 * 1024 * 1024 });
+route('POST', '/api/import', (ctx) => importer.run(ctx.body), { limit: 8 * 1024 * 1024 });
+
 route('GET', '/api/backup', (ctx) => {
   const tmp = path.join(os.tmpdir(), `gsu-backup-${crypto.randomBytes(6).toString('hex')}.db`);
   db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);
@@ -235,7 +260,7 @@ const server = http.createServer(async (req, res) => {
       const r = routes.find((x) => x.method === method && x.re.test(pathname));
       if (!r) throw new S.HttpError(404, 'Not found.');
       if (r.auth && !session) throw new S.HttpError(401, 'Your session has expired. Please log in again.');
-      const body = method === 'POST' || method === 'PUT' ? await readBody(req) : {};
+      const body = method === 'POST' || method === 'PUT' ? await readBody(req, r.limit) : {};
       const out = await r.handler({ req, res, session, query, body, m: pathname.match(r.re) });
       if (out && out.raw) {
         res.writeHead(200, { 'Content-Type': out.type, 'Content-Length': out.raw.length, 'Cache-Control': 'no-store', ...(out.headers || {}) });
