@@ -182,16 +182,16 @@ export function field({ label, name, type = 'text', value = '', required = false
 }
 
 // Searchable item picker (input + datalist). resolveItem() maps the typed text back to an item.
-export const itemLabel = (it) => `${it.item_code} - ${it.name}`;
+export const itemLabel = (it) => `${it.stock_no || it.item_code} - ${it.name}`;
 export function itemPicker({ items, name = 'item_pick', label = 'Item', required = true, id = 'f-item', value = '' }) {
   return html`<div class="field full"><label for="${id}">${label}${required ? html` <span class="req" aria-hidden="true">*</span>` : ''}</label>
-    <input class="input" id="${id}" name="${name}" list="${id}-list" autocomplete="off" placeholder="Type item name or ID, then choose from the list" value="${value}" ${raw(required ? 'required' : '')}>
+    <input class="input" id="${id}" name="${name}" list="${id}-list" autocomplete="off" placeholder="Type stock no. or item name, then choose from the list" value="${value}" ${raw(required ? 'required' : '')}>
     <datalist id="${id}-list">${items.map((it) => html`<option value="${itemLabel(it)}">${it.quantity} ${it.unit} on hand</option>`)}</datalist></div>`;
 }
 export function resolveItem(items, text) {
   const t = String(text || '').trim().toLowerCase();
   if (!t) return null;
-  return items.find((i) => itemLabel(i).toLowerCase() === t) || items.find((i) => i.item_code.toLowerCase() === t) ||
+  return items.find((i) => itemLabel(i).toLowerCase() === t) || items.find((i) => (i.stock_no || '').toLowerCase() === t) || items.find((i) => i.item_code.toLowerCase() === t) ||
     (items.filter((i) => i.name.toLowerCase() === t).length === 1 ? items.find((i) => i.name.toLowerCase() === t) : null);
 }
 export const itemInfoHtml = (it) => it

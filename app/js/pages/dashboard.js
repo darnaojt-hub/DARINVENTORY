@@ -41,7 +41,8 @@ export async function render(el, ctx) {
       <div><b>${t.overdue} borrowed record(s) are past the expected return date.</b> <a href="#/borrowed">Review borrowed items</a>.</div></div>` : ''}
 
     <div class="quick" aria-label="Quick actions">
-      <a class="btn btn-primary" href="#/inventory?new=1">${icon('plus')} Add Item</a>
+      <a class="btn btn-primary" href="#/ris?new=1">${icon('slip')} New RIS</a>
+      <a class="btn btn-secondary" href="#/inventory?new=1">${icon('plus')} Add Item</a>
       <a class="btn btn-secondary" href="#/stock-in">${icon('stockin')} Stock In</a>
       <a class="btn btn-secondary" href="#/stock-out">${icon('stockout')} Stock Out</a>
       <a class="btn btn-secondary" href="#/borrowed?new=1">${icon('borrow')} Borrow Item</a>

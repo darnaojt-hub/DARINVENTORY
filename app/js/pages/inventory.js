@@ -4,10 +4,10 @@ import { $, $$, html, raw, setHtml, icon, field, fmtInt, fmtMoney, fmtDate, toda
   pagerHtml, formModal, viewDialog, confirmDialog, toast, notifyChange } from '../ui.js';
 import { txnTable, UNITS } from './shared.js';
 
-const S = { q: '', category: '', status: '', sort: 'item_code', dir: 'asc', page: 1 };
+const S = { q: '', category: '', status: '', sort: 'stock_no', dir: 'asc', page: 1 };
 const SIZE = 15;
 const COLS = [
-  ['item_code', 'Item ID', ''], ['name', 'Item Name', ''], ['category', 'Category', 'hide-md'], ['quantity', 'Quantity', 'num'],
+  ['stock_no', 'Stock No.', ''], ['item_code', 'Item ID', 'hide-lg'], ['name', 'Item Name', ''], ['category', 'Category', 'hide-md'], ['quantity', 'Quantity', 'num'],
   ['unit_cost', 'Unit Cost', 'num hide-lg'], ['total_value', 'Total Value', 'num hide-md'], ['location', 'Location', 'hide-lg'], ['status', 'Status', '']
 ];
 
@@ -17,7 +17,7 @@ export async function render(el, ctx) {
       <button class="btn btn-primary" id="add">${icon('plus')} Add Item</button></div>
     <section class="card">
       <div class="toolbar" role="search">
-        <div class="searchbox">${icon('search')}<input class="input" id="q" type="search" placeholder="Search by item name or ID" aria-label="Search inventory" value="${S.q}"></div>
+        <div class="searchbox">${icon('search')}<input class="input" id="q" type="search" placeholder="Search by stock no., item name or ID" aria-label="Search inventory" value="${S.q}"></div>
         <select class="select" id="cat" aria-label="Filter by category"><option value="">All categories</option>
           ${state.session.categories.map((c) => html`<option ${c === S.category ? raw('selected') : ''}>${c}</option>`)}</select>
         <select class="select" id="status" aria-label="Filter by status"><option value="">All statuses</option>
@@ -55,7 +55,7 @@ export async function render(el, ctx) {
         <button class="sort" data-sort="${k}">${l} <span class="arr" aria-hidden="true">${S.sort === k ? (S.dir === 'asc' ? '▲' : '▼') : '↕'}</span></button></th>`)}
       <th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>${rows.map((i) => html`<tr>
-        <td><span class="code">${i.item_code}</span></td>
+        <td><span class="code">${i.stock_no || html`<span class="muted">-</span>`}</span></td><td class="hide-lg"><span class="code">${i.item_code}</span></td>
         <td class="item-name"><b>${i.name}</b><small>${i.condition}${i.description ? ' · ' + i.description.slice(0, 40) + (i.description.length > 40 ? '…' : '') : ''}</small></td>
         <td class="hide-md">${i.category}</td>
         <td class="num">${fmtInt(i.quantity)} <span class="muted small">${i.unit}</span>${i.borrowed ? html`<br><span class="small muted">+${fmtInt(i.borrowed)} on loan</span>` : ''}</td>
@@ -106,11 +106,12 @@ export async function render(el, ctx) {
 
 function itemModal(it, reload) {
   const editing = !!it;
-  const v = it || { name: '', category: '', description: '', quantity: 0, unit: '', unit_cost: '', date_acquired: todayISO(), location: '', condition: 'Good', reorder_level: 5, remarks: '' };
+  const v = it || { name: '', category: '', description: '', quantity: 0, unit: '', unit_cost: '', date_acquired: todayISO(), location: '', condition: 'Good', reorder_level: 5, remarks: '', stock_no: '', card_item: '' };
   formModal({
     title: editing ? `Edit item ${it.item_code}` : 'Add new inventory item', size: 'lg', submitText: editing ? 'Save changes' : 'Add item',
     body: html`<div class="form-grid">
-      ${field({ label: 'Item name', name: 'name', value: v.name, required: true, full: true, attrs: 'maxlength="120"' })}
+      ${field({ label: 'Item name', name: 'name', value: v.name, required: true, attrs: 'maxlength="120"' })}
+      ${field({ label: 'Stock No.', name: 'stock_no', value: v.stock_no || '', attrs: 'maxlength="20"', placeholder: 'e.g. 156, 87C, PPE-04', hint: 'Used on the RIS, RSMI and stock card.' })}
       ${field({ label: 'Category', name: 'category', value: v.category, required: true, options: [['', 'Select category'], ...state.session.categories] })}
       ${field({ label: 'Condition', name: 'condition', value: v.condition, required: true, options: state.session.conditions })}
       ${field({ label: 'Description', name: 'description', type: 'textarea', value: v.description, full: true, rows: 2, attrs: 'maxlength="500"' })}
@@ -124,6 +125,7 @@ function itemModal(it, reload) {
       ${field({ label: 'Date acquired', name: 'date_acquired', type: 'date', value: v.date_acquired, required: true, attrs: `max="${todayISO()}"` })}
       ${field({ label: 'Storage location', name: 'location', value: v.location, attrs: 'maxlength="100"', placeholder: 'e.g. Supply Room A' })}
       ${field({ label: 'Low-stock alert at (reorder level)', name: 'reorder_level', type: 'number', value: v.reorder_level, attrs: 'min="0" step="1"', hint: 'Item is flagged Low Stock when quantity reaches this number.' })}
+      ${field({ label: 'Item name on the stock card', name: 'card_item', value: v.card_item || '', full: true, attrs: 'maxlength="120"', hint: 'Optional. Leave blank to use the item name. The description above is printed under it.' })}
       ${field({ label: 'Remarks', name: 'remarks', type: 'textarea', value: v.remarks, full: true, rows: 2, attrs: 'maxlength="300"' })}</div>`,
     onOpen: (form) => {
       const total = () => { form.elements.total_display.value = fmtMoney((Number(form.elements.quantity.value) || 0) * (Number(form.elements.unit_cost.value) || 0)); };
@@ -154,13 +156,13 @@ async function viewItem(id, reload) {
   viewDialog({
     title: i.name, size: 'lg',
     body: html`<dl class="kv">
-      ${row('Item ID', html`<span class="code">${i.item_code}</span>`)}${row('Status', statusBadge(i.status))}${row('Category', i.category)}${row('Description', i.description || '-')}
+      ${row('Stock No.', i.stock_no ? html`<span class="code">${i.stock_no}</span>` : '-')}${row('Item ID', html`<span class="code">${i.item_code}</span>`)}${row('Status', statusBadge(i.status))}${row('Category', i.category)}${row('Description', i.description || '-')}
       ${row('Quantity on hand', `${fmtInt(i.quantity)} ${i.unit}`)}${row('Currently borrowed', `${fmtInt(i.borrowed)} ${i.unit}`)}
       ${row('Reorder level', fmtInt(i.reorder_level))}${row('Unit cost', fmtMoney(i.unit_cost))}${row('Total value', html`<b>${fmtMoney(i.total_value)}</b>`)}
       ${row('Date acquired', fmtDate(i.date_acquired))}${row('Location', i.location || '-')}${row('Condition', i.condition)}${row('Remarks', i.remarks || '-')}</dl>
       ${borrows.length ? html`<h4 style="margin:20px 0 8px">Currently borrowed</h4><ul class="small" style="margin:0;padding-left:18px">${borrows.map((b) => html`<li>${b.quantity - b.returned} ${i.unit} - ${b.borrower}${b.office ? ` (${b.office})` : ''}, since ${fmtDate(b.date_borrowed)}</li>`)}</ul>` : ''}
       <h4 style="margin:20px 0 8px">Stock transaction history</h4>
       ${transactions.length ? txnTable(transactions.map((t) => ({ ...t, name: i.name, unit: i.unit })), { showItem: false }) : html`<p class="muted">No movements recorded.</p>`}`,
-    foot: html`<button class="btn btn-secondary" data-close>Close</button>`
+    foot: html`<a class="btn btn-secondary" data-close href="#/forms?card=${i.id}">${icon('sheet')} Stock card</a><button class="btn btn-secondary" data-close>Close</button>`
   });
 }

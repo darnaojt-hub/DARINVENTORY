@@ -9,6 +9,8 @@ const ROUTES = {
   'stock-in': { title: 'Stock In', icon: 'stockin', load: () => import('./pages/stock.js').then((m) => ({ render: (el, c) => m.render(el, c, 'in') })) },
   'stock-out': { title: 'Stock Out', icon: 'stockout', load: () => import('./pages/stock.js').then((m) => ({ render: (el, c) => m.render(el, c, 'out') })) },
   borrowed: { title: 'Borrowed Items', icon: 'borrow', load: () => import('./pages/borrowed.js') },
+  ris: { title: 'RIS Slips', icon: 'slip', load: () => import('./pages/ris.js') },
+  forms: { title: 'RSMI & Stock Cards', icon: 'sheet', load: () => import('./pages/forms.js') },
   reports: { title: 'Reports', icon: 'report', load: () => import('./pages/reports.js') },
   activity: { title: 'Activity Logs', icon: 'history', load: () => import('./pages/activity.js') },
   settings: { title: 'Settings', icon: 'settings', load: () => import('./pages/settings.js') }

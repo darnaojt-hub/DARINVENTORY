@@ -355,3 +355,35 @@ dl.kv dd { margin: 0; font-weight: 500; word-break: break-word; }
 .login-card { text-align: left; }
 @media (max-width: 860px) { .login-logo-sm { display: block; } }
 .paper .rh .rlogo { height: 70px; width: 70px; display: block; margin: 0 auto 6px; }
+
+/* ---------- RIS entry ---------- */
+.ris-line { display: grid; grid-template-columns: 26px minmax(220px, 2.6fr) 84px 92px 74px 92px 52px minmax(120px, 1.2fr) 36px; gap: 10px; align-items: start; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+.ris-head { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #F8FAFC; font-weight: 600; padding-block: 11px; }
+.ris-line .ln { color: var(--muted); padding-top: 9px; font-variant-numeric: tabular-nums; }
+.ris-line .ris-l { display: none; }
+.ris-line .c-avail { padding-top: 8px; }
+.ris-line .c-direct { display: flex; justify-content: center; padding-top: 10px; cursor: pointer; }
+.ris-line .c-direct input { width: 20px; height: 20px; accent-color: var(--forest); }
+.ris-line .icon-btn { margin-top: 3px; }
+.hint-warn { color: var(--amber-text); font-weight: 600; }
+.hint-bad { color: var(--danger-text); font-weight: 600; }
+.ris-save { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 14px 0; margin-top: 6px; background: linear-gradient(rgba(248, 250, 252, 0), var(--bg) 35%); z-index: 5; }
+.form-scroll { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+details.card > summary { cursor: pointer; }
+.toolbar .btn[hidden] { display: none; }
+@media (max-width: 1000px) {
+  .ris-head { display: none; }
+  .ris-line { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 16px 16px; position: relative; }
+  .ris-line .ris-l { display: block; font-size: 12.5px; font-weight: 600; color: #334155; }
+  .ris-line .ln { position: absolute; left: 16px; top: 14px; padding: 0; font-weight: 700; color: var(--forest); }
+  .ris-line .ln::before { content: "Item "; }
+  .ris-line .icon-btn { position: absolute; right: 10px; top: 4px; margin: 0; }
+  .ris-line .c-item { grid-column: 1 / -1; margin-top: 24px; }
+  .ris-line .c-item .ris-l { display: none; }
+  .ris-line > .field { grid-column: span 2; }
+  .ris-line .c-item, .ris-line .c-remarks { grid-column: 1 / -1 !important; }
+  .ris-line .c-avail { grid-column: span 2; padding: 0; display: grid; gap: 10px; align-content: start; order: 1; }
+  .ris-line .c-direct { grid-column: span 4; order: 2; justify-content: flex-start; align-items: center; gap: 10px; padding-top: 16px; }
+  .ris-line .c-remarks { order: 3; }
+}
+@media (max-width: 560px) { .ris-save .btn { flex: 1; } }
