@@ -37,6 +37,10 @@ Records files hold real names and stock data. Do not commit them to this reposit
 | `PORT` | 3000 | HTTP port (Railway sets this) |
 | `DB_PATH` | `./data/gsu.db` | SQLite file. On Railway use a volume, e.g. `/data/gsu.db` |
 | `APP_TZ` | `Asia/Manila` | Time zone used for "today" and report dates |
+| `ADMIN_RESET_PASSWORD` | - | Forgot the password: sets this temporary password once, on the next start |
+| `ADMIN_RESET_USERNAME` | - | Optional, sets the username in the same reset |
+
+**Forgot the login?** Set the reset variables on the server and let it restart, log in, change the password in Settings, then delete the variables. Each value works once; records are not affected.
 
 ## Deploy on Railway
 1. New project -> Deploy from GitHub repo (this repo).
